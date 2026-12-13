@@ -12,14 +12,14 @@ export function NavBar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-paper-raised)]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-6">
         <NavLink to="/" className="flex items-center gap-2 font-display text-xl tracking-tight">
           <Ticket className="h-5 w-5 text-[var(--color-accent)]" aria-hidden="true" />
           SeatLock
         </NavLink>
 
         {user && (
-          <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
+          <nav className="flex w-full flex-wrap items-center justify-end gap-1 sm:w-auto sm:flex-nowrap sm:gap-2" aria-label="Primary">
             <NavLink to="/" end className={linkClass}>
               Discover
             </NavLink>
