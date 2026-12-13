@@ -1,0 +1,54 @@
+/* Design tokens for SeatLock: a warm, editorial "box office" palette with
+   one accent color, rather than the generic blue/purple SaaS gradient
+   look. Kept deliberately small given the project timeline. */
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f5f1ea;
+  --color-paper-raised: #fbf9f5;
+  --color-ink: #15130f;
+  --color-muted: #78716c;
+  --color-border: #e2dccf;
+  --color-accent: #e4431a;
+  --color-accent-ink: #ffffff;
+  --color-success: #15803d;
+  --color-success-bg: #e9f5ec;
+  --color-warning: #b45309;
+  --color-warning-bg: #fdf1dd;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fbe9e7;
+
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

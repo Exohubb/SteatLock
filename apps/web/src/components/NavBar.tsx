@@ -1,0 +1,51 @@
+import { NavLink } from "react-router-dom";
+import { Ticket, LayoutDashboard, LogOut } from "lucide-react";
+import { useAuth } from "../lib/auth";
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `px-3 py-2 text-sm font-medium rounded-md transition-colors focus-ring ${
+    isActive ? "bg-ink text-paper" : "text-ink/80 hover:bg-ink/5"
+  }`;
+
+export function NavBar() {
+  const { user, logout } = useAuth();
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-paper-raised)]/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <NavLink to="/" className="flex items-center gap-2 font-display text-xl tracking-tight">
+          <Ticket className="h-5 w-5 text-[var(--color-accent)]" aria-hidden="true" />
+          SeatLock
+        </NavLink>
+
+        {user && (
+          <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
+            <NavLink to="/" end className={linkClass}>
+              Discover
+            </NavLink>
+            <NavLink to="/bookings" className={linkClass}>
+              My Bookings
+            </NavLink>
+            {user.role === "ADMIN" && (
+              <NavLink to="/admin" className={linkClass}>
+                <span className="inline-flex items-center gap-1">
+                  <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                  Admin
+                </span>
+              </NavLink>
+            )}
+            <span className="ml-2 hidden text-sm text-[var(--color-muted)] sm:inline">{user.name}</span>
+            <button
+              type="button"
+              onClick={logout}
+              className="focus-ring ml-1 inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-ink/80 hover:bg-ink/5"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Log out</span>
+            </button>
+          </nav>
+        )}
+      </div>
+    </header>
+  );
+}
