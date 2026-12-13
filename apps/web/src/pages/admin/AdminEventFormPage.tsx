@@ -4,9 +4,9 @@
  * through the dedicated add-seats action), so a generic update can never
  * produce an inconsistent inventory.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, ApiError } from "../../lib/api";
 import type { SeatLockEvent } from "../../types";
 import { FormField, inputClass } from "../../components/FormField";
@@ -44,6 +44,7 @@ function toLocalDateTimeInput(iso: string): string {
 export function AdminEventFormPage({ mode }: { mode: "create" | "edit" }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,8 +54,22 @@ export function AdminEventFormPage({ mode }: { mode: "create" | "edit" }) {
     enabled: mode === "edit" && Boolean(id),
   });
 
+  // Populates the form from the fetched event exactly once per event
+  // being edited, not every time eventQuery.data's object reference
+  // changes. Without this guard, a second resolution of the same query
+  // (observed in practice shortly after navigating here - e.g. a
+  // background revalidation returning an equal-but-new object) re-runs
+  // this effect and silently overwrites whatever the admin had already
+  // typed back to the original server values, which is exactly the kind
+  // of data-loss bug a "fill in the form, then it reverts moments later"
+  // report describes.
+  const populatedForEventId = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (eventQuery.data) {
+    if (id !== populatedForEventId.current) {
+      populatedForEventId.current = undefined;
+    }
+    if (eventQuery.data && populatedForEventId.current !== id) {
+      populatedForEventId.current = id;
       const e = eventQuery.data;
       setForm({
         code: e.code,
@@ -67,7 +82,7 @@ export function AdminEventFormPage({ mode }: { mode: "create" | "edit" }) {
         totalCapacity: String(e.totalCapacity),
       });
     }
-  }, [eventQuery.data]);
+  }, [eventQuery.data, id]);
 
   const saveMutation = useMutation({
     mutationFn: () => {
@@ -88,7 +103,18 @@ export function AdminEventFormPage({ mode }: { mode: "create" | "edit" }) {
       }
       return apiFetch<SeatLockEvent>(`/events/${id}`, { method: "PUT", body: payload });
     },
-    onSuccess: () => navigate("/admin/events"),
+    onSuccess: () => {
+      // Removing (not just invalidating) the cached admin events list
+      // guarantees the list page can't show stale pre-edit data for a
+      // moment after navigating back to it: invalidateQueries only
+      // triggers a refetch for an already-mounted observer, and at this
+      // point AdminEventsPage isn't mounted yet, so a background refetch
+      // would otherwise race against navigation and briefly render the
+      // old cached result first.
+      queryClient.removeQueries({ queryKey: ["admin-events"] });
+      queryClient.removeQueries({ queryKey: ["event", id] });
+      navigate("/admin/events");
+    },
     onError: (err) => setError(err instanceof ApiError ? err.message : "Could not save this event."),
   });
 

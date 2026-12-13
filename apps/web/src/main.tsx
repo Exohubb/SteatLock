@@ -8,7 +8,18 @@ import "./styles/index.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: 1, staleTime: 15_000 },
+    queries: {
+      retry: 1,
+      staleTime: 15_000,
+      // Refetching on every window focus is surprising mid-interaction
+      // (a cancel confirmation dialog can be yanked out from under a
+      // click if a background refetch resolves at the wrong moment) and
+      // is a known source of flakiness in automated browsers, which can
+      // fire spurious focus/blur events during programmatic clicks.
+      // Each mutation already invalidates exactly the queries it
+      // affects, so this isn't needed for correctness.
+      refetchOnWindowFocus: false,
+    },
   },
 });
 

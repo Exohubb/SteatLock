@@ -26,6 +26,12 @@
 
 html {
   color-scheme: light;
+  /* Keeps any in-page scroll target (keyboard focus, browser find-on-page,
+     scrollIntoView calls from automated tooling) clear of the sticky nav
+     bar, so an element can never end up rendered underneath it - which
+     would make it visible but not actually clickable at its reported
+     position. */
+  scroll-padding-top: 6rem;
 }
 
 body {

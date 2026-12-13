@@ -21,6 +21,13 @@ export function AdminEventsPage() {
   const eventsQuery = useQuery({
     queryKey: ["admin-events"],
     queryFn: () => apiFetch<{ data: SeatLockEvent[] }>("/events/search?when=all"),
+    // Always fetch fresh data when this page mounts, rather than relying
+    // on exact cache-invalidation timing from whichever other page
+    // navigated here (the create/edit form, in particular). This is the
+    // robust fix for an admin occasionally seeing pre-edit data: it
+    // doesn't depend on a removeQueries/navigate ordering guarantee at
+    // all, so there's nothing left to race.
+    refetchOnMount: "always",
   });
 
   const deleteMutation = useMutation({
@@ -92,6 +99,7 @@ export function AdminEventsPage() {
           return (
             <div
               key={event.id}
+              data-testid="admin-event-row"
               className="flex flex-col gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
