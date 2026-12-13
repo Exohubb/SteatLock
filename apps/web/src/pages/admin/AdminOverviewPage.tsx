@@ -31,12 +31,12 @@ function MetricCard({
   tone?: "warning";
 }) {
   return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] p-5">
-      <div className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-        <Icon className={`h-4 w-4 ${tone === "warning" ? "text-[var(--color-warning)]" : ""}`} aria-hidden="true" />
-        {label}
+    <div className="min-w-0 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] p-5">
+      <div className="flex items-start gap-2 text-sm leading-snug text-[var(--color-muted)]">
+        <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone === "warning" ? "text-[var(--color-warning)]" : ""}`} aria-hidden="true" />
+        <span>{label}</span>
       </div>
-      <p className="mt-2 font-mono text-3xl font-semibold">{value}</p>
+      <p className="mt-2 break-words font-mono text-2xl font-semibold">{value}</p>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function AdminOverviewPage() {
       </div>
 
       {overviewQuery.isLoading && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 2xl:grid-cols-6">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="h-24 animate-pulse rounded-lg bg-[var(--color-border)]/50" />
           ))}
@@ -82,7 +82,7 @@ export function AdminOverviewPage() {
       )}
 
       {overviewQuery.data && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 2xl:grid-cols-6">
           <MetricCard icon={CalendarCheck} label="Upcoming events" value={String(overviewQuery.data.upcomingEventsCount)} />
           <MetricCard
             icon={AlertTriangle}
