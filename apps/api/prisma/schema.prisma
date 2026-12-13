@@ -72,6 +72,22 @@ model Event {
   @@map("events")
 }
 
+// Supports idempotent booking retries: a client that times out and
+// retries with the same Idempotency-Key header gets the original
+// booking replayed instead of creating a second one.
+model IdempotencyKey {
+  id          String   @id @default(uuid())
+  userId      String
+  key         String
+  requestHash String
+  bookingId   String   @unique
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, key])
+  @@map("idempotency_keys")
+}
+
 model Booking {
   id                  String              @id @default(uuid())
   reference           String              @unique
@@ -86,6 +102,7 @@ model Booking {
   cancelledAt         DateTime?
   cancellationReason  CancellationReason?
   createdAt           DateTime            @default(now())
+  idempotencyKey      IdempotencyKey?
 
   @@index([userId, createdAt])
   @@index([eventId, status])
