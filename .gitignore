@@ -11,3 +11,6 @@ apps/api/dist/
 apps/api/generated/
 *.tsbuildinfo
 .review-test-output.json
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
