@@ -1,0 +1,44 @@
+
+ RUN  v3.2.7 /home/exo/projects/ShowUp/apps/api
+      Coverage enabled with v8
+
+ ✓ tests/auth/register-login.test.ts (7 tests) 496ms
+ ✓ tests/bookings/book.test.ts (11 tests) 380ms
+ ✓ tests/bookings/history-and-cancel.test.ts (8 tests) 289ms
+ ✓ tests/events/create-list-search.test.ts (14 tests) 277ms
+ ✓ tests/events/update-delete-seats.test.ts (10 tests) 260ms
+
+ Test Files  5 passed (5)
+      Tests  50 passed (50)
+   Start at  13:45:44
+   Duration  4.41s (transform 156ms, setup 167ms, collect 1.07s, tests 1.70s, environment 1ms, prepare 321ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   94.09 |    83.87 |   96.66 |   94.09 |                   
+ src               |     100 |      100 |     100 |     100 |                   
+  app.ts           |     100 |      100 |     100 |     100 |                   
+ src/common        |     100 |      100 |     100 |     100 |                   
+  errors.ts        |     100 |      100 |     100 |     100 |                   
+  prisma.ts        |     100 |      100 |     100 |     100 |                   
+ src/config        |   82.35 |        0 |     100 |   82.35 |                   
+  env.ts           |   82.35 |        0 |     100 |   82.35 | 23-25             
+ src/middleware    |    80.7 |    86.66 |      75 |    80.7 |                   
+  auth.ts          |      92 |    88.88 |     100 |      92 | 35-36             
+  errorHandler.ts  |   71.87 |    83.33 |      50 |   71.87 | 34-38,41-44       
+ src/modules/auth  |   97.61 |    94.11 |     100 |   97.61 |                   
+  auth.routes.ts   |     100 |      100 |     100 |     100 |                   
+  auth.schemas.ts  |     100 |      100 |     100 |     100 |                   
+  auth.service.ts  |   95.74 |     90.9 |     100 |   95.74 | 55-56             
+ ...dules/bookings |   98.57 |    96.55 |     100 |   98.57 |                   
+  ...ngs.routes.ts |   90.47 |       80 |     100 |   90.47 | 16-17             
+  ...gs.schemas.ts |     100 |      100 |     100 |     100 |                   
+  ...gs.service.ts |     100 |      100 |     100 |     100 |                   
+  reference.ts     |     100 |      100 |     100 |     100 |                   
+ ...modules/events |   92.91 |    72.22 |     100 |   92.91 |                   
+  events.routes.ts |    92.4 |    85.71 |     100 |    92.4 | 45-46,55-56,83-84 
+  ...ts.schemas.ts |     100 |      100 |     100 |     100 |                   
+  ...ts.service.ts |   90.97 |    63.63 |     100 |   90.97 | ...50-151,165-166 
+-------------------|---------|----------|---------|---------|-------------------
