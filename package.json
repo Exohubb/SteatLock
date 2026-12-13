@@ -1,0 +1,16 @@
+{
+  "name": "seatlock",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SeatLock - Event Ticket Booking System (Incubyte TDD Kata)",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "test:api": "npm test --workspace apps/api",
+    "build:api": "npm run build --workspace apps/api",
+    "build:web": "npm run build --workspace apps/web"
+  }
+}

@@ -1,0 +1,93 @@
+// Prisma schema for SeatLock.
+// PostgreSQL is the single source of truth for ticket inventory.
+// Money is stored as integer minor units (paise) to avoid floating-point
+// rounding errors in price calculations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum EventCategory {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+  WORKSHOP
+  OTHER
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum CancellationReason {
+  USER
+  EVENT_DELETED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+
+  bookings Booking[]
+
+  @@map("users")
+}
+
+model Event {
+  id             String        @id @default(uuid())
+  code           String        @unique
+  name           String
+  description    String?
+  venue          String
+  category       EventCategory
+  startsAt       DateTime
+  priceMinor     Int
+  totalCapacity  Int
+  availableSeats Int
+  deletedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  bookings Booking[]
+
+  @@index([startsAt])
+  @@index([category])
+  @@index([venue])
+  @@map("events")
+}
+
+model Booking {
+  id                  String              @id @default(uuid())
+  reference           String              @unique
+  userId              String
+  user                User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  eventId             String
+  event               Event               @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  tickets             Int
+  unitPriceMinor      Int
+  totalPriceMinor     Int
+  status              BookingStatus       @default(CONFIRMED)
+  cancelledAt         DateTime?
+  cancellationReason  CancellationReason?
+  createdAt           DateTime            @default(now())
+
+  @@index([userId, createdAt])
+  @@index([eventId, status])
+  @@map("bookings")
+}
