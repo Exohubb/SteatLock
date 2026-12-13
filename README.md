@@ -240,7 +240,7 @@ All endpoints are prefixed `/api`. Auth is a `Bearer` JWT in the
 
 ```bash
 cd apps/api
-npm test               # 50/50 passing
+npm test               # 53/53 passing
 npm run test:coverage  # with V8 coverage
 ```
 
@@ -249,7 +249,7 @@ database — the suite truncates it before every test and runs
 file-by-file serially so concurrency tests see a clean, predictable
 starting state.
 
-**Actual results from the last run:** 50/50 tests passing, 94.09%
+**Actual results from the last run:** 53/53 tests passing, 94.2%
 statement coverage overall, 100% on the booking/cancellation service.
 Full breakdown, the raw console output, and the test environment are in
 [`reports/test-report.md`](reports/test-report.md).

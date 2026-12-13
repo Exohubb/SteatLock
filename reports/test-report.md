@@ -19,9 +19,9 @@ in is recorded in [`environment.txt`](./environment.txt).
 
 - **Test runner:** Vitest 3.2, against a real, isolated PostgreSQL 16
   database (`seatlock_test`), not a mock.
-- **Test files:** 5
-- **Tests:** 50
-- **Passing:** 50
+- **Test files:** 6
+- **Tests:** 53
+- **Passing:** 53
 - **Failing:** 0
 - **Run date:** 13 Dec 2026
 
@@ -34,6 +34,7 @@ in is recorded in [`environment.txt`](./environment.txt).
 | `tests/events/update-delete-seats.test.ts` | 10 | Admin-only update that cannot set seat counts directly, duplicate-code rejection on rename, soft delete that hides an event while cancelling its confirmed bookings, add-seats validation. |
 | `tests/bookings/book.test.ts` | 11 | Ticket count validation, price snapshotting, rejecting already-started events, and the core concurrency test: **30 simultaneous booking requests against a 10-seat event produce exactly 10 CONFIRMED bookings and 20 `INSUFFICIENT_TICKETS` rejections, with `availableSeats` landing at exactly 0.** |
 | `tests/bookings/history-and-cancel.test.ts` | 8 | Booking history scoped to the caller, ownership enforcement on cancellation, the already-started cancellation rule, duplicate-cancel rejection, and a concurrency test: **10 simultaneous cancel requests against the same booking result in exactly 1 success and seats restored exactly once.** |
+| `tests/validation-bounds.test.ts` | 3 | An absurdly large ticket/seat/capacity count (10 billion) is rejected with a clean 400, not a 500 from a Postgres 32-bit integer overflow. |
 
 ## Coverage
 
@@ -41,7 +42,7 @@ Coverage is measured with V8's native instrumentation (`@vitest/coverage-v8`).
 
 | File | % Statements | % Branch | % Functions | % Lines |
 |---|---|---|---|---|
-| **All files** | **94.09** | **83.87** | **96.66** | **94.09** |
+| **All files** | **94.2** | **83.87** | **96.66** | **94.2** |
 | `src/app.ts` | 100 | 100 | 100 | 100 |
 | `src/common/errors.ts` | 100 | 100 | 100 | 100 |
 | `src/common/prisma.ts` | 100 | 100 | 100 | 100 |
@@ -49,8 +50,8 @@ Coverage is measured with V8's native instrumentation (`@vitest/coverage-v8`).
 | `src/middleware/auth.ts` | 92 | 88.88 | 100 | 92 |
 | `src/middleware/errorHandler.ts` | 71.87 | 83.33 | 50 | 71.87 |
 | `src/modules/auth/*` | 97.61 | 94.11 | 100 | 97.61 |
-| `src/modules/bookings/*` | 98.57 | 96.55 | 100 | 98.57 |
-| `src/modules/events/*` | 92.91 | 72.22 | 100 | 92.91 |
+| `src/modules/bookings/*` | 98.62 | 96.55 | 100 | 98.62 |
+| `src/modules/events/*` | 93.07 | 72.22 | 100 | 93.07 |
 
 The booking and cancellation service (`bookings.service.ts`), the module
 under the most scrutiny for this kata, is at **100%** statement, branch and
