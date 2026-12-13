@@ -14,6 +14,15 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
   ADMIN_BOOTSTRAP_EMAIL: z.string().optional().default(""),
   ADMIN_BOOTSTRAP_PASSWORD: z.string().optional().default(""),
+  // Set to "true" only when this process genuinely runs behind a reverse
+  // proxy on the same trusted host (see server.ts). Left off by default
+  // so a misconfigured deployment doesn't silently start trusting a
+  // client-supplied X-Forwarded-For header.
+  TRUST_PROXY: z
+    .string()
+    .optional()
+    .default("false")
+    .transform((v) => v === "true"),
 });
 
 const parsed = envSchema.safeParse(process.env);
