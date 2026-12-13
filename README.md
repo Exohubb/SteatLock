@@ -1,5 +1,7 @@
 # SeatLock
 
+[![CI](https://github.com/Exohubb/SteatLock/actions/workflows/ci.yml/badge.svg)](https://github.com/Exohubb/SteatLock/actions/workflows/ci.yml)
+
 **Every ticket accounted for.**
 
 An event ticket booking system built for the Incubyte Software
