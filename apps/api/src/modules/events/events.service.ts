@@ -69,7 +69,9 @@ export async function createEvent(prisma: PrismaClient, input: CreateEventInput)
 }
 
 function buildWhere(query: EventSearchQuery, now: Date): Prisma.EventWhereInput {
-  const where: Prisma.EventWhereInput = { deletedAt: null };
+  // Reliability Lab fixtures are never visible through any customer- or
+  // admin-facing listing, regardless of other filters.
+  const where: Prisma.EventWhereInput = { deletedAt: null, isLabFixture: false };
 
   if (query.when !== "all") {
     where.startsAt = query.when === "past" ? { lt: now } : { gt: now };
@@ -108,7 +110,7 @@ export async function listEvents(prisma: PrismaClient, query: EventSearchQuery, 
 }
 
 export async function getEventById(prisma: PrismaClient, id: string, now: Date = new Date()) {
-  const event = await prisma.event.findFirst({ where: { id, deletedAt: null } });
+  const event = await prisma.event.findFirst({ where: { id, deletedAt: null, isLabFixture: false } });
   if (!event) {
     throw AppError.notFound("Event not found.");
   }

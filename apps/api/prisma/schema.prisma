@@ -60,6 +60,10 @@ model Event {
   priceMinor     Int
   totalCapacity  Int
   availableSeats Int
+  // Set only by the Reliability Lab's own fixtures. Every customer- and
+  // admin-facing query excludes these rows, so a lab run is never visible
+  // outside the lab itself, even for the brief moment a run is in flight.
+  isLabFixture   Boolean       @default(false)
   deletedAt      DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt

@@ -23,7 +23,7 @@ function toPublicUser(user: { id: string; email: string; name: string; role: Rol
   return { id: user.id, email: user.email, name: user.name, role: user.role };
 }
 
-function issueToken(user: AuthenticatedUser): string {
+export function issueToken(user: AuthenticatedUser): string {
   return jwt.sign({ sub: user.id, role: user.role }, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRES_IN,
   } as jwt.SignOptions);

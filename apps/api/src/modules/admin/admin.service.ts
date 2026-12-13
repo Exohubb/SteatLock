@@ -7,7 +7,7 @@
 import type { PrismaClient } from "@prisma/client";
 
 export async function getOverview(prisma: PrismaClient, now: Date = new Date()) {
-  const upcomingWhere = { deletedAt: null, startsAt: { gt: now } } as const;
+  const upcomingWhere = { deletedAt: null, isLabFixture: false, startsAt: { gt: now } } as const;
 
   const [
     upcomingEventsCount,
