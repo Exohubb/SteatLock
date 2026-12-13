@@ -99,6 +99,59 @@ export async function bookTickets(
   });
 }
 
+/**
+ * Cancels a booking.
+ *
+ * The ownership check and the "cannot cancel twice" rule are both
+ * enforced by a single conditional UPDATE: only a request whose
+ * bookingId + userId + current status = CONFIRMED matches will flip the
+ * row to CANCELLED. Under a concurrent double-cancel race, Postgres's row
+ * lock means only one of the simultaneous requests can match that
+ * condition, so seats are restored exactly once. If the match fails, a
+ * follow-up read distinguishes "not found" from "not yours" from
+ * "already cancelled" to return a precise error. The already-started
+ * check happens after the flip and throws to roll back the whole
+ * transaction (including the flip) if the event has started, since
+ * cancellation is only allowed before an event begins.
+ */
+export async function cancelBooking(prisma: PrismaClient, bookingId: string, userId: string) {
+  const now = new Date();
+
+  return prisma.$transaction(async (tx) => {
+    const claim = await tx.booking.updateMany({
+      where: { id: bookingId, userId, status: "CONFIRMED" },
+      data: { status: "CANCELLED", cancelledAt: now, cancellationReason: "USER" },
+    });
+
+    if (claim.count === 0) {
+      const existing = await tx.booking.findUnique({ where: { id: bookingId } });
+      if (!existing) {
+        throw AppError.notFound("Booking not found.");
+      }
+      if (existing.userId !== userId) {
+        throw AppError.forbidden("You can only cancel your own bookings.");
+      }
+      throw AppError.conflict("BOOKING_ALREADY_CANCELLED", "This booking has already been cancelled.");
+    }
+
+    const booking = await tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
+    const event = await tx.event.findUniqueOrThrow({ where: { id: booking.eventId } });
+
+    if (event.startsAt <= now) {
+      // Throwing here rolls back the whole transaction, including the
+      // status flip above, so the booking stays CONFIRMED.
+      throw AppError.conflict("EVENT_ALREADY_STARTED", "This event has already started; the booking can no longer be cancelled.");
+    }
+
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { availableSeats: { increment: booking.tickets } },
+    });
+
+    return serializeBooking(booking);
+  });
+}
+
 export async function listMyBookings(prisma: PrismaClient, userId: string) {
   const bookings = await prisma.booking.findMany({
     where: { userId },
