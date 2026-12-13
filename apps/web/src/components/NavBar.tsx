@@ -45,6 +45,20 @@ export function NavBar() {
             </button>
           </nav>
         )}
+
+        {!user && (
+          <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
+            <NavLink to="/login" className={linkClass}>
+              Log in
+            </NavLink>
+            <NavLink
+              to="/register"
+              className="focus-ring rounded-md bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-[var(--color-accent-ink)]"
+            >
+              Create account
+            </NavLink>
+          </nav>
+        )}
       </div>
     </header>
   );
