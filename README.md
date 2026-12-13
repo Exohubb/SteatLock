@@ -269,7 +269,7 @@ is served at `/api/docs` when the API is running.
 
 ```bash
 cd apps/api
-npm test               # 74/74 passing
+npm test               # 75/75 passing
 npm run test:coverage  # with V8 coverage
 ```
 
@@ -278,7 +278,7 @@ database — the suite truncates it before every test and runs
 file-by-file serially so concurrency tests see a clean, predictable
 starting state.
 
-**Actual results from the last run:** 74/74 tests passing. Full
+**Actual results from the last run:** 75/75 tests passing. Full
 breakdown, the raw console output, and the test environment are in
 [`reports/test-report.md`](reports/test-report.md) (generated from an
 earlier point in the build; see that file's own numbers for the exact
