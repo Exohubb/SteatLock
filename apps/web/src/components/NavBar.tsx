@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Ticket, LayoutDashboard, LogOut } from "lucide-react";
+import { Ticket, LayoutDashboard, LogOut, FlaskConical } from "lucide-react";
 import { useAuth } from "../lib/auth";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -25,6 +25,12 @@ export function NavBar() {
             </NavLink>
             <NavLink to="/bookings" className={linkClass}>
               My Bookings
+            </NavLink>
+            <NavLink to="/lab" className={linkClass}>
+              <span className="inline-flex items-center gap-1">
+                <FlaskConical className="h-4 w-4" aria-hidden="true" />
+                Lab
+              </span>
             </NavLink>
             {user.role === "ADMIN" && (
               <NavLink to="/admin" className={linkClass}>

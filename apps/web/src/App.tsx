@@ -3,6 +3,7 @@ import { NavBar } from "./components/NavBar";
 import { ProtectedRoute, AdminRoute } from "./components/ProtectedRoute";
 import { useAuth } from "./lib/auth";
 import { LandingPage } from "./pages/LandingPage";
+import { LabPage } from "./pages/LabPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { EventsPage } from "./pages/EventsPage";
@@ -33,6 +34,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/events/:id" element={<EventDetailPage />} />
             <Route path="/bookings" element={<MyBookingsPage />} />
+            <Route path="/lab" element={<LabPage />} />
           </Route>
 
           <Route element={<AdminRoute />}>
