@@ -21,7 +21,7 @@ import {
   updateEvent,
 } from "./events.service.js";
 import { bookTicketsSchema } from "../bookings/bookings.schemas.js";
-import { bookTickets } from "../bookings/bookings.service.js";
+import { bookTicketsIdempotent } from "../bookings/bookings.service.js";
 
 export const eventsRouter = Router();
 
@@ -97,8 +97,19 @@ eventsRouter.post("/:id/add-seats", authenticate, requireRole(Role.ADMIN), async
 eventsRouter.post("/:id/book", authenticate, async (req, res, next) => {
   try {
     const input = bookTicketsSchema.parse(req.body);
-    const booking = await bookTickets(prisma, req.params.id as string, req.user!.sub, input);
-    res.status(201).json(booking);
+    const idempotencyKey = req.header("Idempotency-Key");
+    const { booking, replayed } = await bookTicketsIdempotent(
+      prisma,
+      req.params.id as string,
+      req.user!.sub,
+      input,
+      idempotencyKey,
+    );
+    if (replayed) {
+      res.status(200).set("Idempotent-Replayed", "true").json(booking);
+    } else {
+      res.status(201).json(booking);
+    }
   } catch (error) {
     next(error);
   }
