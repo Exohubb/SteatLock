@@ -1,0 +1,22 @@
+# Local PostgreSQL for development and testing. Not used in production;
+# a managed Postgres instance should be used for any real deployment.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: seatlock-postgres
+    environment:
+      POSTGRES_USER: seatlock
+      POSTGRES_PASSWORD: seatlock_dev_pw
+      POSTGRES_DB: seatlock
+    ports:
+      - "5433:5432"
+    volumes:
+      - seatlock-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seatlock"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  seatlock-postgres-data:

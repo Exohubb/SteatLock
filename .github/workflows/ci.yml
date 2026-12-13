@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api:
+    name: API — typecheck, test, build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: seatlock
+          POSTGRES_PASSWORD: seatlock_ci_pw
+          POSTGRES_DB: seatlock_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U seatlock"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://seatlock:seatlock_ci_pw@localhost:5432/seatlock_test?schema=public
+      DATABASE_URL: postgresql://seatlock:seatlock_ci_pw@localhost:5432/seatlock_test?schema=public
+      JWT_SECRET: ci-only-secret-not-used-in-production-0000
+      JWT_EXPIRES_IN: 2h
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:5173
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply database migrations
+        working-directory: apps/api
+        run: npx prisma migrate deploy
+
+      - name: Type-check
+        working-directory: apps/api
+        run: npx tsc -p tsconfig.json --noEmit
+
+      - name: Run tests with coverage
+        working-directory: apps/api
+        run: npm run test:coverage
+
+      - name: Build
+        working-directory: apps/api
+        run: npm run build
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-coverage
+          path: apps/api/coverage
+
+  web:
+    name: Web — typecheck and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (includes a full type-check via tsc -b)
+        working-directory: apps/web
+        run: npm run build
