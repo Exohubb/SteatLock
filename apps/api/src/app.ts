@@ -11,6 +11,7 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { eventsRouter } from "./modules/events/events.routes.js";
 import { bookingsRouter } from "./modules/bookings/bookings.routes.js";
 import { publicRouter } from "./modules/public/public.routes.js";
+import { adminRouter } from "./modules/admin/admin.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 export function createApp() {
@@ -36,6 +37,7 @@ export function createApp() {
   app.use("/api/events", eventsRouter);
   app.use("/api/bookings", bookingsRouter);
   app.use("/api/public", publicRouter);
+  app.use("/api/admin", adminRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
