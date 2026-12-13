@@ -29,22 +29,76 @@ for the full setup and that trade-off.
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Landing page](docs/screenshots/09-landing.png) | ![Login](docs/screenshots/01-login.png) |
-| Public landing page — real events, no login required | Login, with one-click demo credentials |
-| ![Discover events](docs/screenshots/02-discover-events.png) | ![Event detail](docs/screenshots/03-event-detail.png) |
-| Event discovery with combinable filters | Booking panel |
-| ![Digital ticket](docs/screenshots/04-digital-ticket.png) | ![My Bookings](docs/screenshots/05-my-bookings.png) |
-| Confirmation shown only after the server confirms | Booking history, ticket-stub style |
-| ![Admin events](docs/screenshots/06-admin-events.png) | ![Admin form](docs/screenshots/07-admin-event-form.png) |
-| Admin event management with inventory utilisation | Create/edit event form |
-| ![Mobile discover](docs/screenshots/08-mobile-discover.png) | ![Mobile landing](docs/screenshots/10-landing-mobile.png) |
-| Discovery page at 390px (mobile) | Landing page at 390px (mobile) |
+<p align="center">
+  <img src="docs/screenshots/01-landing.png" width="820" alt="Landing page"><br>
+  <sub>Public landing page — real events, no login required</sub>
+</p>
 
-All ten screenshots were captured from the actual running application
-with [`scripts/capture-screenshots.mjs`](scripts/capture-screenshots.mjs)
-(Playwright against the local dev servers), not mocked up.
+<table>
+<tr>
+<td width="50%" align="center">
+  <img src="docs/screenshots/02-login.png" width="400" alt="Login page"><br>
+  <sub>Login, with one-click demo credentials</sub>
+</td>
+<td width="50%" align="center">
+  <img src="docs/screenshots/03-discover-events.png" width="400" alt="Event discovery"><br>
+  <sub>Event discovery with combinable filters</sub>
+</td>
+</tr>
+<tr>
+<td align="center">
+  <img src="docs/screenshots/04-event-detail.png" width="400" alt="Event detail and booking panel"><br>
+  <sub>Booking panel — live seat count and price</sub>
+</td>
+<td align="center">
+  <img src="docs/screenshots/05-digital-ticket.png" width="400" alt="Digital ticket"><br>
+  <sub>Confirmation shown only after the server confirms</sub>
+</td>
+</tr>
+<tr>
+<td align="center">
+  <img src="docs/screenshots/06-my-bookings.png" width="400" alt="My Bookings"><br>
+  <sub>Booking history, ticket-stub style</sub>
+</td>
+<td align="center">
+  <img src="docs/screenshots/07-admin-overview.png" width="400" alt="Admin overview"><br>
+  <sub>Admin overview — real, database-backed metrics</sub>
+</td>
+</tr>
+<tr>
+<td align="center">
+  <img src="docs/screenshots/08-admin-events.png" width="400" alt="Admin event management"><br>
+  <sub>Admin event management with inventory utilisation</sub>
+</td>
+<td align="center">
+  <img src="docs/screenshots/09-admin-event-form.png" width="400" alt="Create/edit event form"><br>
+  <sub>Create/edit event form</sub>
+</td>
+</tr>
+<tr>
+<td align="center">
+  <img src="docs/screenshots/10-reliability-lab.png" width="400" alt="Reliability Lab"><br>
+  <sub>Reliability Lab — a real concurrent run, with a full per-request log</sub>
+</td>
+<td align="center">
+  <img src="docs/screenshots/11-review-portal.png" width="400" alt="Assessment Review Portal"><br>
+  <sub>Review Portal — generated from a real test run and real git history</sub>
+</td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/12-mobile-landing.png" width="220" alt="Landing page on mobile">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/13-mobile-discover.png" width="220" alt="Discovery page on mobile"><br>
+  <sub>Landing and discovery at a 390px mobile viewport</sub>
+</p>
+
+All screenshots are plain viewport captures (not full-page scrolling
+shots, which is why they're a consistent size) of the actual running
+application, taken with
+[`scripts/capture-screenshots.mjs`](scripts/capture-screenshots.mjs)
+(Playwright against the local dev servers) — not mocked up.
 
 ## Key features
 
