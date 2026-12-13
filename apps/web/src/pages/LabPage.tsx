@@ -84,10 +84,11 @@ export function LabPage() {
   const isAdmin = user?.role === "ADMIN";
   const [seats, setSeats] = useState(10);
   const [attempts, setAttempts] = useState(30);
-  const [logOpen, setLogOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(true);
 
   const runMutation = useMutation({
     mutationFn: () => apiFetch<RunReport>("/lab/run", { method: "POST", body: { seats, attempts, ticketsPerAttempt: 1 } }),
+    onSuccess: () => setLogOpen(true),
   });
 
   const scenariosQuery = useQuery({
@@ -138,10 +139,7 @@ export function LabPage() {
           <button
             type="button"
             disabled={!isAdmin || runMutation.isPending}
-            onClick={() => {
-              setLogOpen(false);
-              runMutation.mutate();
-            }}
+            onClick={() => runMutation.mutate()}
             className="focus-ring rounded-md bg-[var(--color-accent)] px-5 py-2 font-medium text-[var(--color-accent-ink)] disabled:opacity-50"
           >
             {runMutation.isPending ? "Running…" : "Run now"}
