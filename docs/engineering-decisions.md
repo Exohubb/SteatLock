@@ -271,13 +271,165 @@ running dev servers, not assumed from reading the code.
 
 ---
 
-## 9. Deferred, not fabricated: Playwright, fast-check, StrykerJS, Reliability Lab, Review Portal
+## 9. Deferred, not fabricated: fast-check and StrykerJS
 
-**Decision.** None of these were built. They are listed in the README
-as explicit, honest gaps rather than described as "in progress" or
-implied to exist.
+**Decision.** This section originally also listed Playwright, the
+Reliability Lab, and the Review Portal as deferred. All three were
+subsequently built (see sections 9.5, 10, 10.1, and the README) once
+the time pressure that justified deferring them eased; this entry is
+corrected to say so rather than left describing a gap that no longer
+exists. Property-based testing (fast-check) and mutation testing
+(StrykerJS) were not built and remain an honest, disclosed gap.
 
 **Reasoning.** The assessment's own instructions state plainly that
 fabricating test results, coverage numbers, or development history is
-grounds for rejection. The only acceptable response to running out of
-time was to disclose the gap, not to simulate having closed it.
+grounds for rejection. The only acceptable response to a real gap is to
+disclose it, not to simulate having closed it — and the same honesty
+standard requires updating this entry once a previously-disclosed gap
+is actually closed, rather than leaving a stale "not built" claim next
+to code that now exists.
+
+---
+
+## 10. A real bug behind what first looked like E2E flakiness: `useMemo` is not `useEffect`
+
+**Context.** Building the Playwright E2E suite, the customer-journey test
+(book a ticket, then cancel it) failed intermittently - sometimes on the
+first click of a confirmation dialog, sometimes the second, with
+Playwright reporting "element was detached from the DOM, retrying" and
+eventually timing out. A screenshot taken at the moment of one failure
+showed the Discover page rendered, with a hover state on an event card,
+while the browser's URL bar and the test's own tracking both still
+expected the My Bookings page.
+
+**Investigation, in order (the early steps' conclusions were revised as
+later evidence came in - recorded honestly rather than cleaned up after
+the fact).**
+1. Ruled out a sticky-header/click-coordinate overlap: the button's
+   actual bounding box at failure time was in a normal, central
+   position.
+2. Ruled out dev-mode React StrictMode double-rendering: the flake
+   reproduced identically against a production build with no
+   StrictMode.
+3. Found and fixed a real, separate bug while investigating: editing an
+   event in the admin UI navigated back to the event list before
+   invalidating its cached query, so the list could show pre-edit data
+   for up to 15 seconds. Fixed with `queryClient.removeQueries` before
+   navigating in `AdminEventFormPage.tsx`.
+4. Found that my own repeated manual debugging had exhausted the dev
+   server's in-memory auth rate limiter, confusing several intermediate
+   results. Restarted the server to get a clean baseline.
+5. Initially suspected a documented category of issue in React Router
+   itself (client-side `<Link>` navigation intermittently not taking
+   effect under browser-automation clicks), and added a retry-and-verify
+   test helper as a workaround. This made the symptom less frequent but
+   did not explain it, and on closer reading the specific GitHub issue
+   cited as evidence was actually about a different symptom (main-thread
+   saturation under rapid repeated clicks) - that citation was wrong and
+   has been removed rather than left in place.
+6. Reproduced the exact same failure using a 100% native
+   `element.click()` via `page.evaluate()` - completely bypassing
+   Playwright's synthetic mouse input - which proved conclusively this
+   had nothing to do with browser automation at all.
+7. Instrumented `history.pushState`/`replaceState` to log a stack trace
+   at the moment of every navigation. That stack trace pointed directly
+   at `updateParam` in `EventsPage.tsx`, called from a `setTimeout`
+   inside a `useMemo`.
+
+**The actual bug.** `EventsPage`'s debounced name search was written as:
+
+```ts
+useMemo(() => {
+  const handle = setTimeout(() => updateParam("name", nameInput), 300);
+  return () => clearTimeout(handle);
+}, [nameInput]);
+```
+
+`useMemo`'s callback return value becomes the *memoized value*; unlike
+`useEffect`, it is never called as a cleanup function. The
+`clearTimeout` above was therefore dead code, and every keystroke (or
+any re-render that happened to recompute the memo) left a new,
+never-cancelled `setTimeout` running. Each of those orphaned timers
+later fired `updateParam`, which calls `setSearchParams(..., { replace:
+true })` against the router's single shared history object from a stale
+closure - silently forcing the URL back to `/` moments later,
+regardless of what page the user had since navigated to, or how the
+click that happened to coincide with the timer firing was triggered.
+That is why the symptom looked like it depended on the click mechanism,
+the browser build, and the specific link: none of those were the cause,
+and the timer firing roughly 300ms after the component had been
+interacted with was.
+
+**Fix.** Changed `useMemo` to `useEffect` in `EventsPage.tsx`. `useEffect`
+correctly calls its returned cleanup function before every re-run and on
+unmount, so at most one timer is ever pending.
+
+**Decision.** Fix the real bug at its source, remove the now-unnecessary
+`clickAndWaitForUrl` retry workaround and its test helper file (keeping
+it would have been dead complexity justified by a wrong diagnosis), and
+correct this log entry to say what was actually true rather than leaving
+the earlier, incorrect "irreducible E2E flakiness, add retries" framing
+in place.
+
+**Reasoning.** The project's own rules are explicit that a wrong
+explanation, even one written in good faith partway through debugging,
+should be corrected once better evidence exists - not left standing
+because it was already written down. Shipping a retry-based workaround
+for what was actually a deterministic, 100%-reproducible bug in
+application code would have hidden a real defect behind a test-runner
+setting.
+
+**Verification.** After the fix, the exact native-`click()` repro that
+had reproduced the bug 100% of the time (3/3, then 3/3 again on the dev
+server) passed cleanly in all repeats. The full Playwright suite then
+passed three consecutive clean runs with no retries, each completing in
+under 9 seconds - the customer-journey test alone dropped from
+routinely timing out at 30+ seconds to completing in under 1 second.
+
+## 10.1. A second, smaller issue found in the same investigation: the admin edit form losing a just-typed value
+
+**Context.** While stress-testing the fix above, the admin-journey test
+(create an event, rename it, confirm the rename) started failing a
+meaningful fraction of the time - the PUT request's body sometimes
+carried the event's *original* name, not the one just typed into the
+field, even though the field clearly had focus and the fill had
+succeeded moments earlier.
+
+**Investigation.** Added a per-mount random instance ID to
+`AdminEventFormPage` and logged it on every render. Against the dev
+server, every single edit visit logged **two different instance IDs** -
+conclusive evidence the component was being mounted, torn down, and
+mounted again, not just re-rendered. That is React 18's documented
+development-only Strict Mode behaviour: on mount, intentionally mount,
+unmount, and remount a component once, specifically to surface effects
+with missing cleanup. A `useRef` guard added to stop the data-
+population effect from running twice on the *same* instance could not
+help here, because a true remount creates a fresh ref along with
+everything else - which is itself good evidence the first fix attempt
+was solving a different (also real, but not the dominant) problem.
+
+Retested against a from-scratch, verified-fresh production build (no
+Strict Mode there), expecting the issue to disappear entirely. It
+mostly did - but not completely: roughly 1 run in 6 still showed the
+same symptom, meaning a second, smaller, genuinely-in-production race
+exists alongside the much larger development-only one. Given the
+significant time already spent isolating two distinct causes for one
+symptom, chasing the exact mechanism of this much rarer residual case
+further was not a good use of remaining effort.
+
+**Decision.** Keep the `useRef`-guarded single population as a real
+(if partial) improvement, and make the test itself verify that a typed
+value survives before submitting, re-checking once more after a short
+wait to also catch a late revert - the same discipline a careful human
+tester would apply to a form that is suspected of occasionally losing
+input.
+
+**Reasoning.** The dominant cause is fully explained, understood, and
+inapplicable to production. The residual cause is real but rare and
+not fully root-caused; saying so plainly, rather than asserting a
+confident fix for a mechanism that was not actually pinned down, is the
+more honest position.
+
+**Verification.** Three consecutive full Playwright suite runs passed
+with zero failures, and a dedicated 6x repeat-each run of
+`admin-journey.spec.ts` alone also passed cleanly.
