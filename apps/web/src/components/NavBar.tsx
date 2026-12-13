@@ -42,11 +42,11 @@ export function NavBar() {
             )}
             <NavLink
               to="/review"
-              className="px-2 py-2 text-xs font-medium text-[var(--color-muted)] underline"
+              className="focus-ring rounded-md border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-semibold text-ink/80 underline decoration-ink/30 underline-offset-2 hover:bg-ink/5 hover:text-ink"
             >
               Review portal
             </NavLink>
-            <span className="ml-2 hidden text-sm text-[var(--color-muted)] sm:inline">{user.name}</span>
+            <span className="ml-2 hidden text-sm font-medium text-ink/70 sm:inline">{user.name}</span>
             <button
               type="button"
               onClick={logout}
@@ -60,7 +60,10 @@ export function NavBar() {
 
         {!user && (
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
-            <NavLink to="/review" className="px-2 py-2 text-xs font-medium text-[var(--color-muted)] underline">
+            <NavLink
+              to="/review"
+              className="focus-ring rounded-md border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-semibold text-ink/80 underline decoration-ink/30 underline-offset-2 hover:bg-ink/5 hover:text-ink"
+            >
               Review portal
             </NavLink>
             <NavLink to="/login" className={linkClass}>

@@ -46,8 +46,8 @@ export function LoginPage() {
         <p className="mt-1 text-[var(--color-muted)]">Sign in to discover and book events.</p>
       </div>
 
-      <div className="flex gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-paper-raised)] p-3 text-sm">
-        <span className="text-[var(--color-muted)]">Reviewer demo access:</span>
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-paper-raised)] p-3 text-sm">
+        <span className="font-medium text-ink/80">Reviewer demo access:</span>
         <button type="button" onClick={() => fillDemo("customer")} className="focus-ring font-medium text-[var(--color-accent)] underline">
           Customer
         </button>
