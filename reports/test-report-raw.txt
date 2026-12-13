@@ -2,23 +2,24 @@
  RUN  v3.2.7 /home/exo/projects/ShowUp/apps/api
       Coverage enabled with v8
 
- ✓ tests/auth/register-login.test.ts (7 tests) 479ms
- ✓ tests/bookings/book.test.ts (11 tests) 395ms
+ ✓ tests/auth/register-login.test.ts (7 tests) 508ms
+ ✓ tests/bookings/book.test.ts (11 tests) 576ms
+ ✓ tests/bookings/history-and-cancel.test.ts (8 tests) 309ms
  ✓ tests/events/create-list-search.test.ts (14 tests) 289ms
- ✓ tests/events/update-delete-seats.test.ts (10 tests) 274ms
- ✓ tests/bookings/history-and-cancel.test.ts (8 tests) 318ms
- ✓ tests/validation-bounds.test.ts (3 tests) 96ms
+ ✓ tests/events/update-delete-seats.test.ts (10 tests) 277ms
+ ✓ tests/validation-bounds.test.ts (3 tests) 97ms
+ ✓ tests/public/featured-events.test.ts (4 tests) 117ms
 
- Test Files  6 passed (6)
-      Tests  53 passed (53)
-   Start at  14:00:09
-   Duration  5.10s (transform 139ms, setup 210ms, collect 1.25s, tests 1.85s, environment 1ms, prepare 398ms)
+ Test Files  7 passed (7)
+      Tests  57 passed (57)
+   Start at  14:33:34
+   Duration  6.14s (transform 158ms, setup 236ms, collect 1.65s, tests 2.17s, environment 1ms, prepare 450ms)
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |    94.2 |    83.87 |   96.66 |    94.2 |                   
+All files          |   94.02 |    83.33 |   96.66 |   94.02 |                   
  src               |     100 |      100 |     100 |     100 |                   
   app.ts           |     100 |      100 |     100 |     100 |                   
  src/common        |     100 |      100 |     100 |     100 |                   
@@ -42,4 +43,6 @@ All files          |    94.2 |    83.87 |   96.66 |    94.2 |
   events.routes.ts |    92.4 |    85.71 |     100 |    92.4 | 45-46,55-56,83-84 
   ...ts.schemas.ts |     100 |      100 |     100 |     100 |                   
   ...ts.service.ts |   90.97 |    63.63 |     100 |   90.97 | ...50-151,165-166 
+ ...modules/public |   84.61 |       50 |     100 |   84.61 |                   
+  public.routes.ts |   84.61 |       50 |     100 |   84.61 | 21-22             
 -------------------|---------|----------|---------|---------|-------------------

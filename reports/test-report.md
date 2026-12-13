@@ -19,9 +19,9 @@ in is recorded in [`environment.txt`](./environment.txt).
 
 - **Test runner:** Vitest 3.2, against a real, isolated PostgreSQL 16
   database (`seatlock_test`), not a mock.
-- **Test files:** 6
-- **Tests:** 53
-- **Passing:** 53
+- **Test files:** 7
+- **Tests:** 57
+- **Passing:** 57
 - **Failing:** 0
 - **Run date:** 13 Dec 2026
 
@@ -35,6 +35,7 @@ in is recorded in [`environment.txt`](./environment.txt).
 | `tests/bookings/book.test.ts` | 11 | Ticket count validation, price snapshotting, rejecting already-started events, and the core concurrency test: **30 simultaneous booking requests against a 10-seat event produce exactly 10 CONFIRMED bookings and 20 `INSUFFICIENT_TICKETS` rejections, with `availableSeats` landing at exactly 0.** |
 | `tests/bookings/history-and-cancel.test.ts` | 8 | Booking history scoped to the caller, ownership enforcement on cancellation, the already-started cancellation rule, duplicate-cancel rejection, and a concurrency test: **10 simultaneous cancel requests against the same booking result in exactly 1 success and seats restored exactly once.** |
 | `tests/validation-bounds.test.ts` | 3 | An absurdly large ticket/seat/capacity count (10 billion) is rejected with a clean 400, not a 500 from a Postgres 32-bit integer overflow. |
+| `tests/public/featured-events.test.ts` | 4 | The landing page's public endpoint returns real upcoming events without authentication, excludes past events, and never returns more than 6. |
 
 ## Coverage
 
@@ -42,7 +43,7 @@ Coverage is measured with V8's native instrumentation (`@vitest/coverage-v8`).
 
 | File | % Statements | % Branch | % Functions | % Lines |
 |---|---|---|---|---|
-| **All files** | **94.2** | **83.87** | **96.66** | **94.2** |
+| **All files** | **94.02** | **83.33** | **96.66** | **94.02** |
 | `src/app.ts` | 100 | 100 | 100 | 100 |
 | `src/common/errors.ts` | 100 | 100 | 100 | 100 |
 | `src/common/prisma.ts` | 100 | 100 | 100 | 100 |
@@ -52,6 +53,7 @@ Coverage is measured with V8's native instrumentation (`@vitest/coverage-v8`).
 | `src/modules/auth/*` | 97.61 | 94.11 | 100 | 97.61 |
 | `src/modules/bookings/*` | 98.62 | 96.55 | 100 | 98.62 |
 | `src/modules/events/*` | 93.07 | 72.22 | 100 | 93.07 |
+| `src/modules/public/*` | 84.61 | 50 | 100 | 84.61 |
 
 The booking and cancellation service (`bookings.service.ts`), the module
 under the most scrutiny for this kata, is at **100%** statement, branch and

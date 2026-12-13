@@ -21,16 +21,18 @@ hidden.
 
 | | |
 |---|---|
-| ![Login](docs/screenshots/01-login.png) | ![Discover events](docs/screenshots/02-discover-events.png) |
-| Login, with one-click demo credentials | Event discovery with combinable filters |
-| ![Event detail](docs/screenshots/03-event-detail.png) | ![Digital ticket](docs/screenshots/04-digital-ticket.png) |
-| Booking panel | Confirmation shown only after the server confirms |
-| ![My Bookings](docs/screenshots/05-my-bookings.png) | ![Admin events](docs/screenshots/06-admin-events.png) |
-| Booking history, ticket-stub style | Admin event management with inventory utilisation |
-| ![Admin form](docs/screenshots/07-admin-event-form.png) | ![Mobile](docs/screenshots/08-mobile-discover.png) |
-| Create/edit event form | Discovery page at 390px (mobile) |
+| ![Landing page](docs/screenshots/09-landing.png) | ![Login](docs/screenshots/01-login.png) |
+| Public landing page — real events, no login required | Login, with one-click demo credentials |
+| ![Discover events](docs/screenshots/02-discover-events.png) | ![Event detail](docs/screenshots/03-event-detail.png) |
+| Event discovery with combinable filters | Booking panel |
+| ![Digital ticket](docs/screenshots/04-digital-ticket.png) | ![My Bookings](docs/screenshots/05-my-bookings.png) |
+| Confirmation shown only after the server confirms | Booking history, ticket-stub style |
+| ![Admin events](docs/screenshots/06-admin-events.png) | ![Admin form](docs/screenshots/07-admin-event-form.png) |
+| Admin event management with inventory utilisation | Create/edit event form |
+| ![Mobile discover](docs/screenshots/08-mobile-discover.png) | ![Mobile landing](docs/screenshots/10-landing-mobile.png) |
+| Discovery page at 390px (mobile) | Landing page at 390px (mobile) |
 
-All eight screenshots were captured from the actual running application
+All ten screenshots were captured from the actual running application
 with [`scripts/capture-screenshots.mjs`](scripts/capture-screenshots.mjs)
 (Playwright against the local dev servers), not mocked up.
 
@@ -223,6 +225,7 @@ All endpoints are prefixed `/api`. Auth is a `Bearer` JWT in the
 
 | Method & path | Access | Notes |
 |---|---|---|
+| `GET /public/featured-events` | Public, no token | Up to 6 real upcoming events, for the landing page only |
 | `POST /auth/register` | Public | Always creates a `CUSTOMER`; unknown fields (e.g. `role`) are rejected |
 | `POST /auth/login` | Public | Generic error for both unknown email and wrong password |
 | `POST /events` | Admin | 409 on a duplicate event code |
@@ -240,7 +243,7 @@ All endpoints are prefixed `/api`. Auth is a `Bearer` JWT in the
 
 ```bash
 cd apps/api
-npm test               # 53/53 passing
+npm test               # 57/57 passing
 npm run test:coverage  # with V8 coverage
 ```
 
@@ -249,7 +252,7 @@ database — the suite truncates it before every test and runs
 file-by-file serially so concurrency tests see a clean, predictable
 starting state.
 
-**Actual results from the last run:** 53/53 tests passing, 94.2%
+**Actual results from the last run:** 57/57 tests passing, 94.02%
 statement coverage overall, 100% on the booking/cancellation service.
 Full breakdown, the raw console output, and the test environment are in
 [`reports/test-report.md`](reports/test-report.md).

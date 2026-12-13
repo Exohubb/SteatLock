@@ -229,6 +229,48 @@ refactor I'd make.
 
 ---
 
+## 9.5. A public landing page and one narrow public endpoint
+
+**Context.** The assessment's `GET /api/events` is explicitly listed as
+"Protected," so a logged-out visitor had nothing to look at except a
+login form - no sense of what the product actually does.
+
+**Problem.** A reviewer's first impression matters, and "log in before
+you can see anything" is a worse first impression than necessary, while
+every actual product reference point (Eventbrite, BookMyShow, etc.) shows
+real events before asking for an account.
+
+**Alternatives.**
+- Leave it as-is: simplest, but a weak first impression, and the
+  assessment's own frontend guidance warns against a landing page with
+  "mainly marketing claims instead of actual events."
+- Build a landing page using fabricated/placeholder event data. Rejected
+  outright - indistinguishable from the "fake statistics" / "generic
+  illustrations" anti-patterns this project is explicitly trying to avoid,
+  and dishonest in the same spirit as fabricating test results.
+- Add one narrow, read-only, unauthenticated endpoint
+  (`GET /api/public/featured-events`, capped at 6 results, reusing the
+  existing `listEvents` service and its upcoming-only filtering) and build
+  the landing page against real data.
+
+**Decision.** The third option.
+
+**Reasoning.** This does not weaken any mandatory requirement - every
+endpoint the assessment lists as protected (`GET /events`,
+`GET /events/search`, booking, cancellation, etc.) is still protected,
+untouched. This is a genuinely new, additive, narrowly-scoped endpoint
+built test-first, not a loophole in an existing one. The same ticket
+price and seat-availability information this endpoint exposes is exactly
+what any real public ticketing site shows to a logged-out browser.
+
+**Verification.** `tests/public/featured-events.test.ts` (TDD, red then
+green); the redirect-preservation fix in `ProtectedRoute`/`AdminRoute`
+(clicking a real event while logged out lands back on that exact event
+after logging in) was verified end-to-end with Playwright against the
+running dev servers, not assumed from reading the code.
+
+---
+
 ## 9. Deferred, not fabricated: Playwright, fast-check, StrykerJS, Reliability Lab, Review Portal
 
 **Decision.** None of these were built. They are listed in the README
