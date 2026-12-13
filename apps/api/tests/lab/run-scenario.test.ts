@@ -104,6 +104,39 @@ describe("POST /api/lab/run", () => {
     30_000,
   );
 
+  it(
+    "[REL-02] reports a per-request log so a reviewer can see each individual attempt, not just the aggregate",
+    async () => {
+      const admin = await createUser({ role: Role.ADMIN });
+
+      const res = await request(app)
+        .post("/api/lab/run")
+        .set("Authorization", `Bearer ${tokenFor(admin)}`)
+        .send({ seats: 4, attempts: 10, ticketsPerAttempt: 1 });
+
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body.attempts)).toBe(true);
+      expect(res.body.attempts).toHaveLength(10);
+
+      for (const entry of res.body.attempts) {
+        expect(typeof entry.index).toBe("number");
+        expect(typeof entry.httpStatus).toBe("number");
+        expect(["succeeded", "rejected", "unexpected_error"]).toContain(entry.outcome);
+        expect(typeof entry.latencyMs).toBe("number");
+      }
+
+      const succeededEntries = res.body.attempts.filter((a: { outcome: string }) => a.outcome === "succeeded");
+      const rejectedEntries = res.body.attempts.filter((a: { outcome: string }) => a.outcome === "rejected");
+      expect(succeededEntries).toHaveLength(res.body.succeeded);
+      expect(rejectedEntries).toHaveLength(res.body.expectedRejections);
+      // Every rejected attempt should carry the real error code the server returned.
+      for (const entry of rejectedEntries) {
+        expect(entry.errorCode).toBe("INSUFFICIENT_TICKETS");
+      }
+    },
+    30_000,
+  );
+
   it("a lab run is never visible through the normal events listing while isolated by the flag", async () => {
     // Directly verifies the isolation mechanism itself: a lab-flagged
     // event is excluded from listEvents regardless of timing.

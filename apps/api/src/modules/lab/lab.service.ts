@@ -137,6 +137,21 @@ export async function runScenario(prisma: PrismaClient, baseUrl: string, input: 
     const expectedRejections = results.filter((r) => r.status === 409 && r.errorCode === "INSUFFICIENT_TICKETS").length;
     const unexpectedErrors = results.length - succeeded - expectedRejections;
 
+    // A per-request log, not just the aggregate: every attempt this run
+    // actually fired, in the order its response was received, so a
+    // reviewer can see individual outcomes rather than only totals.
+    const attemptLog = results.map((r, i) => ({
+      index: i + 1,
+      httpStatus: r.status,
+      outcome: (r.status === 201
+        ? "succeeded"
+        : r.status === 409 && r.errorCode === "INSUFFICIENT_TICKETS"
+          ? "rejected"
+          : "unexpected_error") as "succeeded" | "rejected" | "unexpected_error",
+      errorCode: r.errorCode ?? null,
+      latencyMs: Math.round(r.latencyMs),
+    }));
+
     const [finalEvent, confirmedAggregate] = await Promise.all([
       prisma.event.findUniqueOrThrow({ where: { id: event.id } }),
       prisma.booking.aggregate({ where: { eventId: event.id, status: "CONFIRMED" }, _sum: { tickets: true }, _count: true }),
@@ -167,6 +182,7 @@ export async function runScenario(prisma: PrismaClient, baseUrl: string, input: 
         p95: percentile(latencies, 95),
         max: latencies.length ? Math.round(latencies[latencies.length - 1] as number) : 0,
       },
+      attempts: attemptLog,
     };
   } finally {
     // Cleanup runs even if something above threw, so a failed run never

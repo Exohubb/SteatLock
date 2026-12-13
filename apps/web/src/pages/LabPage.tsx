@@ -6,11 +6,19 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FlaskConical, CheckCircle2, XCircle, ExternalLink } from "lucide-react";
+import { FlaskConical, CheckCircle2, XCircle, ExternalLink, AlertTriangle, ChevronDown } from "lucide-react";
 import { apiFetch, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 const REPO_URL = "https://github.com/Exohubb/SteatLock/blob/main";
+
+interface AttemptLogEntry {
+  index: number;
+  httpStatus: number;
+  outcome: "succeeded" | "rejected" | "unexpected_error";
+  errorCode: string | null;
+  latencyMs: number;
+}
 
 interface RunReport {
   attemptsRequested: number;
@@ -25,6 +33,7 @@ interface RunReport {
   dbConsistencyVerified: boolean;
   durationMs: number;
   responseTimeMs: { min: number; p50: number; p95: number; max: number };
+  attempts: AttemptLogEntry[];
 }
 
 interface Scenario {
@@ -33,6 +42,31 @@ interface Scenario {
   expectedBehaviour: string;
   testFile: string;
   testName: string;
+}
+
+function AttemptOutcomeBadge({ outcome }: { outcome: "succeeded" | "rejected" | "unexpected_error" }) {
+  if (outcome === "succeeded") {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-success)]">
+        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+        Succeeded
+      </span>
+    );
+  }
+  if (outcome === "rejected") {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-muted)]">
+        <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        Rejected (expected)
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-danger)]">
+      <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+      Unexpected
+    </span>
+  );
 }
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "danger" | "success" }) {
@@ -50,6 +84,7 @@ export function LabPage() {
   const isAdmin = user?.role === "ADMIN";
   const [seats, setSeats] = useState(10);
   const [attempts, setAttempts] = useState(30);
+  const [logOpen, setLogOpen] = useState(false);
 
   const runMutation = useMutation({
     mutationFn: () => apiFetch<RunReport>("/lab/run", { method: "POST", body: { seats, attempts, ticketsPerAttempt: 1 } }),
@@ -103,7 +138,10 @@ export function LabPage() {
           <button
             type="button"
             disabled={!isAdmin || runMutation.isPending}
-            onClick={() => runMutation.mutate()}
+            onClick={() => {
+              setLogOpen(false);
+              runMutation.mutate();
+            }}
             className="focus-ring rounded-md bg-[var(--color-accent)] px-5 py-2 font-medium text-[var(--color-accent-ink)] disabled:opacity-50"
           >
             {runMutation.isPending ? "Running…" : "Run now"}
@@ -157,6 +195,47 @@ export function LabPage() {
               Response time (ms) — min {report.responseTimeMs.min} · p50 {report.responseTimeMs.p50} · p95{" "}
               {report.responseTimeMs.p95} · max {report.responseTimeMs.max}
             </p>
+
+            <div className="mt-5 border-t border-[var(--color-border)] pt-4">
+              <button
+                type="button"
+                onClick={() => setLogOpen((open) => !open)}
+                className="focus-ring flex items-center gap-1.5 text-sm font-medium text-ink/80 hover:text-ink"
+                aria-expanded={logOpen}
+              >
+                <ChevronDown className={`h-4 w-4 transition-transform ${logOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                {logOpen ? "Hide" : "Show"} the per-request log ({report.attempts.length} requests)
+              </button>
+
+              {logOpen && (
+                <div className="mt-3 max-h-96 overflow-y-auto rounded-md border border-[var(--color-border)]">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead className="sticky top-0 bg-[var(--color-paper-raised)] text-xs text-[var(--color-muted)]">
+                      <tr>
+                        <th scope="col" className="px-3 py-2 font-medium">#</th>
+                        <th scope="col" className="px-3 py-2 font-medium">HTTP status</th>
+                        <th scope="col" className="px-3 py-2 font-medium">Outcome</th>
+                        <th scope="col" className="px-3 py-2 font-medium">Error code</th>
+                        <th scope="col" className="px-3 py-2 text-right font-medium">Latency</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.attempts.map((entry) => (
+                        <tr key={entry.index} className="border-t border-[var(--color-border)]">
+                          <td className="px-3 py-1.5 font-mono text-xs text-[var(--color-muted)]">{entry.index}</td>
+                          <td className="px-3 py-1.5 font-mono text-xs">{entry.httpStatus}</td>
+                          <td className="px-3 py-1.5">
+                            <AttemptOutcomeBadge outcome={entry.outcome} />
+                          </td>
+                          <td className="px-3 py-1.5 font-mono text-xs text-[var(--color-muted)]">{entry.errorCode ?? "—"}</td>
+                          <td className="px-3 py-1.5 text-right font-mono text-xs">{entry.latencyMs} ms</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </section>
