@@ -2,7 +2,7 @@
  * Event discovery page: combinable search/filters, stored in URL params
  * so a filtered view can be shared or bookmarked.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
@@ -30,8 +30,18 @@ export function EventsPage() {
     setParams(next, { replace: true });
   }
 
-  // Debounce the free-text name search so every keystroke doesn't fire a request.
-  useMemo(() => {
+  // Debounce the free-text name search so every keystroke doesn't fire a
+  // request. This must be useEffect, not useMemo: useMemo's return value
+  // becomes the memoized value, not a cleanup function, so a timer set up
+  // that way is never actually cleared. That bug previously left orphaned
+  // setTimeout callbacks running after this component unmounted, each of
+  // which still called updateParam -> setSearchParams(..., { replace:
+  // true }) against the router's shared history object from a stale
+  // closure - silently forcing navigation back to "/" moments after the
+  // user had already navigated elsewhere, including mid-click on an
+  // unrelated page. useEffect's cleanup runs on every dependency change
+  // and on unmount, so at most one timer is ever pending.
+  useEffect(() => {
     const handle = setTimeout(() => updateParam("name", nameInput), 300);
     return () => clearTimeout(handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
