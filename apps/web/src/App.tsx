@@ -8,6 +8,7 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { EventsPage } from "./pages/EventsPage";
 import { EventDetailPage } from "./pages/EventDetailPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";
+import { AdminOverviewPage } from "./pages/admin/AdminOverviewPage";
 import { AdminEventsPage } from "./pages/admin/AdminEventsPage";
 import { AdminEventFormPage } from "./pages/admin/AdminEventFormPage";
 
@@ -35,7 +36,8 @@ export default function App() {
           </Route>
 
           <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<AdminEventsPage />} />
+            <Route path="/admin" element={<AdminOverviewPage />} />
+            <Route path="/admin/events" element={<AdminEventsPage />} />
             <Route path="/admin/events/new" element={<AdminEventFormPage mode="create" />} />
             <Route path="/admin/events/:id/edit" element={<AdminEventFormPage mode="edit" />} />
           </Route>

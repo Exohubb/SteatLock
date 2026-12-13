@@ -88,7 +88,7 @@ export function AdminEventFormPage({ mode }: { mode: "create" | "edit" }) {
       }
       return apiFetch<SeatLockEvent>(`/events/${id}`, { method: "PUT", body: payload });
     },
-    onSuccess: () => navigate("/admin"),
+    onSuccess: () => navigate("/admin/events"),
     onError: (err) => setError(err instanceof ApiError ? err.message : "Could not save this event."),
   });
 
@@ -221,7 +221,7 @@ export function AdminEventFormPage({ mode }: { mode: "create" | "edit" }) {
           >
             {saveMutation.isPending ? "Saving…" : mode === "create" ? "Create event" : "Save changes"}
           </button>
-          <button type="button" onClick={() => navigate("/admin")} className="focus-ring rounded-md border border-[var(--color-border)] px-4 py-2.5 font-medium">
+          <button type="button" onClick={() => navigate("/admin/events")} className="focus-ring rounded-md border border-[var(--color-border)] px-4 py-2.5 font-medium">
             Cancel
           </button>
         </div>

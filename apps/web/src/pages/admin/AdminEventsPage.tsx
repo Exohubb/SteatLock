@@ -8,6 +8,7 @@ import { Plus, Trash2, Pencil, PackagePlus } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import type { SeatLockEvent } from "../../types";
 import { formatCategory, formatDateTime, formatMoney } from "../../lib/format";
+import { AdminTabs } from "../../components/AdminTabs";
 
 export function AdminEventsPage() {
   const queryClient = useQueryClient();
@@ -47,6 +48,7 @@ export function AdminEventsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <AdminTabs />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl">Event management</h1>
