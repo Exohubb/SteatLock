@@ -17,6 +17,16 @@ honestly in [`docs/engineering-decisions.md`](docs/engineering-decisions.md)
 and the [Known limitations](#known-limitations) section below, rather than
 hidden.
 
+## Live demo
+
+**http://34.207.243.180/** — running on a single AWS EC2 instance
+(Ubuntu 24.04, t3.small), not localhost. Use the one-click demo
+credentials on the login page, or jump straight to the public
+[Review Portal](http://34.207.243.180/review). HTTP only (no domain
+name was attached, so there is no hostname to issue a trusted TLS
+certificate against) — see [`docs/deployment.md`](docs/deployment.md)
+for the full setup and that trade-off.
+
 ## Screenshots
 
 | | |
@@ -328,11 +338,11 @@ than originally expected):
 - **No component-level frontend tests** (e.g. React Testing Library).
   The UI is covered by the Playwright end-to-end suite (real browser,
   real API, real database) rather than isolated component tests.
-- **No live deployment.** The app runs locally (or against any
-  PostgreSQL instance you point it at) but was not deployed to any
-  hosting provider — creating external paid/billable infrastructure
-  wasn't something to do unilaterally without checking in first, and
-  that check-in didn't happen before submission.
+- **No HTTPS on the live deployment.** It runs on a bare EC2 IP address
+  with no domain name, and a trusted TLS certificate (e.g. Let's
+  Encrypt) requires one. Traffic to the demo is unencrypted HTTP; see
+  [Live demo](#live-demo) and
+  [`docs/deployment.md`](docs/deployment.md) for the full reasoning.
 - Logout is client-side only (the token is simply discarded) — there is
   no server-side session to invalidate, since this project uses short-
   lived stateless JWTs.
@@ -423,8 +433,12 @@ directly rather than trusting HTTP status codes alone.
 
 **What was decided by the human author, not the AI.** The product name
 (SeatLock), the decision to grant Kiro full autonomy to execute the
-scope-cut plan under the deadline, and final review/acceptance of this
-submission. The author should review this section before submitting and
+scope-cut plan under the deadline, provisioning the AWS EC2 instance
+the live demo runs on (account and billing decisions Kiro never made
+unilaterally), and final review/acceptance of this submission. Kiro
+configured the software stack on that instance once access was given
+— see [`docs/deployment.md`](docs/deployment.md). The author should
+review this section before submitting and
 replace this paragraph with a first-person reflection on how using an
 AI agent for the full build affected the outcome, since that reflection
 should be genuinely the author's own.

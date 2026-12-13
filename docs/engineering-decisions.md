@@ -433,3 +433,46 @@ more honest position.
 **Verification.** Three consecutive full Playwright suite runs passed
 with zero failures, and a dedicated 6x repeat-each run of
 `admin-journey.spec.ts` alone also passed cleanly.
+
+
+---
+
+## 11. Live deployment to a self-managed EC2 instance, over HTTP only
+
+**Context.** Section 9 originally listed live deployment as dropped
+for time. The author later provisioned an AWS EC2 instance
+(infrastructure/billing decisions that were explicitly the author's,
+not made unilaterally by the assistant) and asked for the project to
+be deployed to it, with SSH access provided.
+
+**Decision.** Deploy as: PostgreSQL + the built API (via pm2, with a
+systemd unit so it survives a reboot) + nginx (serving the built
+frontend as static files and reverse-proxying `/api/*`) all on the one
+instance. Full steps, architecture, and reasoning in
+[`docs/deployment.md`](deployment.md).
+
+**One correctness fix this required.** Added an opt-in
+`TRUST_PROXY` environment variable (`src/server.ts`,
+`src/config/env.ts`). Behind a reverse proxy, every request's address
+otherwise resolves to the proxy's own loopback address, which would
+make `express-rate-limit` treat every real visitor as the same single
+client - most damagingly on the Reliability Lab's
+five-requests-per-ten-minutes limiter, which one visitor could then
+exhaust for everyone. Off by default, so a missing env var fails safe.
+
+**Trade-off accepted: HTTP, not HTTPS.** No domain name is attached to
+the instance's IP, and no certificate authority will issue a trusted
+certificate for a bare IP. A self-signed certificate was considered
+and rejected - it would greet every reviewer with a browser security
+warning before they see anything else, which is worse than plain HTTP
+for a demo with no real payments or sensitive user data. This is
+disclosed in the README rather than worked around with something that
+would look more secure than it is.
+
+**Verification.** After deploying, the live instance was driven with
+a real browser (Playwright) over the actual public IP, not localhost
+or a tunnel: the landing page, a real login, opening a real event and
+completing a real booking (cancelled again afterward through the
+app's own cancel endpoint, to leave the seed data as found), the admin
+overview reflecting that real booking, and the public Review Portal
+loading its generated data.
