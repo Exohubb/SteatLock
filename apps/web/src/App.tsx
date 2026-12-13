@@ -4,6 +4,7 @@ import { ProtectedRoute, AdminRoute } from "./components/ProtectedRoute";
 import { useAuth } from "./lib/auth";
 import { LandingPage } from "./pages/LandingPage";
 import { LabPage } from "./pages/LabPage";
+import { ReviewPage } from "./pages/ReviewPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { EventsPage } from "./pages/EventsPage";
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/" element={<HomeRoute />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/review" element={<ReviewPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route path="/events/:id" element={<EventDetailPage />} />

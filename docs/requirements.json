@@ -1,0 +1,202 @@
+[
+  {
+    "id": "AUTH-01",
+    "category": "Authentication",
+    "requirement": "Users can register; public registration always creates a customer account.",
+    "implementation": ["apps/api/src/modules/auth/auth.service.ts", "apps/api/src/modules/auth/auth.routes.ts"],
+    "testFile": "apps/api/tests/auth/register-login.test.ts",
+    "testTag": "[AUTH-01]"
+  },
+  {
+    "id": "AUTH-02",
+    "category": "Authentication",
+    "requirement": "Users can log in and receive a token-based (JWT) session.",
+    "implementation": ["apps/api/src/modules/auth/auth.service.ts"],
+    "testFile": "apps/api/tests/auth/register-login.test.ts",
+    "testTag": "[AUTH-02]"
+  },
+  {
+    "id": "AUTH-06",
+    "category": "Authentication",
+    "requirement": "A client cannot self-assign the admin role through the registration request body.",
+    "implementation": ["apps/api/src/modules/auth/auth.schemas.ts"],
+    "testFile": "apps/api/tests/auth/register-login.test.ts",
+    "testTag": "[AUTH-06]"
+  },
+  {
+    "id": "AUTH-08",
+    "category": "Authentication",
+    "requirement": "Secure password hashing and meaningful, non-revealing authentication error handling.",
+    "implementation": ["apps/api/src/modules/auth/auth.service.ts"],
+    "testFile": "apps/api/tests/auth/register-login.test.ts",
+    "testTag": "[AUTH-08]"
+  },
+  {
+    "id": "EVT-01",
+    "category": "Events",
+    "requirement": "Every event has a unique ID, unique code, name, venue, category, date/time, price, and seats available.",
+    "implementation": ["apps/api/prisma/schema.prisma", "apps/api/src/modules/events/events.schemas.ts"],
+    "testFile": "apps/api/tests/events/create-list-search.test.ts",
+    "testTag": "[EVT-01]"
+  },
+  {
+    "id": "EVT-02",
+    "category": "Events",
+    "requirement": "POST /api/events creates an event; admin only.",
+    "implementation": ["apps/api/src/modules/events/events.routes.ts", "apps/api/src/modules/events/events.service.ts"],
+    "testFile": "apps/api/tests/events/create-list-search.test.ts",
+    "testTag": "[EVT-02]"
+  },
+  {
+    "id": "EVT-03",
+    "category": "Events",
+    "requirement": "GET /api/events lists upcoming events; requires authentication.",
+    "implementation": ["apps/api/src/modules/events/events.service.ts"],
+    "testFile": "apps/api/tests/events/create-list-search.test.ts",
+    "testTag": "[EVT-03]"
+  },
+  {
+    "id": "EVT-04",
+    "category": "Events",
+    "requirement": "GET /api/events/search supports combinable name/venue/category/date-range/price-range filters.",
+    "implementation": ["apps/api/src/modules/events/events.service.ts"],
+    "testFile": "apps/api/tests/events/create-list-search.test.ts",
+    "testTag": "[EVT-04]"
+  },
+  {
+    "id": "EVT-05",
+    "category": "Events",
+    "requirement": "PUT /api/events/:id updates an event; admin only; cannot create inconsistent seat counts.",
+    "implementation": ["apps/api/src/modules/events/events.routes.ts", "apps/api/src/modules/events/events.schemas.ts"],
+    "testFile": "apps/api/tests/events/update-delete-seats.test.ts",
+    "testTag": "[EVT-05]"
+  },
+  {
+    "id": "EVT-06",
+    "category": "Events",
+    "requirement": "DELETE /api/events/:id soft-deletes an event and cancels its confirmed bookings without destroying history.",
+    "implementation": ["apps/api/src/modules/events/events.service.ts"],
+    "testFile": "apps/api/tests/events/update-delete-seats.test.ts",
+    "testTag": "[EVT-06]"
+  },
+  {
+    "id": "EVT-07",
+    "category": "Events",
+    "requirement": "Event codes are unique, enforced at the database level, including under concurrent creation.",
+    "implementation": ["apps/api/prisma/migrations/20261213073330_init/migration.sql", "apps/api/src/modules/events/events.service.ts"],
+    "testFile": "apps/api/tests/events/create-list-search.test.ts",
+    "testTag": "[EVT-07]"
+  },
+  {
+    "id": "EVT-09",
+    "category": "Events",
+    "requirement": "Past or already-started events are clearly flagged and cannot be booked.",
+    "implementation": ["apps/api/src/modules/events/events.service.ts"],
+    "testFile": "apps/api/tests/events/create-list-search.test.ts",
+    "testTag": "[EVT-09]"
+  },
+  {
+    "id": "SEAT-01",
+    "category": "Inventory",
+    "requirement": "POST /api/events/:id/add-seats increases capacity and availability consistently; admin only.",
+    "implementation": ["apps/api/src/modules/events/events.service.ts"],
+    "testFile": "apps/api/tests/events/update-delete-seats.test.ts",
+    "testTag": "[SEAT-01]"
+  },
+  {
+    "id": "BKG-01",
+    "category": "Booking",
+    "requirement": "POST /api/events/:id/book creates a booking and decrements inventory.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/book.test.ts",
+    "testTag": "[BKG-01]"
+  },
+  {
+    "id": "BKG-02",
+    "category": "Booking",
+    "requirement": "Ticket count must be a whole number of at least 1; invalid requests never change inventory.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.schemas.ts"],
+    "testFile": "apps/api/tests/bookings/book.test.ts",
+    "testTag": "[BKG-02]"
+  },
+  {
+    "id": "BKG-03",
+    "category": "Booking",
+    "requirement": "A booking cannot exceed available inventory.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/book.test.ts",
+    "testTag": "[BKG-03]"
+  },
+  {
+    "id": "BKG-04",
+    "category": "Booking",
+    "requirement": "An already-started event cannot be booked.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/book.test.ts",
+    "testTag": "[BKG-04]"
+  },
+  {
+    "id": "BKG-07",
+    "category": "Booking",
+    "requirement": "A booking's price is snapshotted at booking time and never changes if the event's price later changes.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/book.test.ts",
+    "testTag": "[BKG-07]"
+  },
+  {
+    "id": "HIST-01",
+    "category": "Booking",
+    "requirement": "GET /api/bookings/me returns only the authenticated user's own bookings.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/history-and-cancel.test.ts",
+    "testTag": "[HIST-01]"
+  },
+  {
+    "id": "CAN-01",
+    "category": "Cancellation",
+    "requirement": "Only the booking's owner can cancel it.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/history-and-cancel.test.ts",
+    "testTag": "[CAN-01]"
+  },
+  {
+    "id": "CAN-02",
+    "category": "Cancellation",
+    "requirement": "Cancellation is only allowed before the event starts.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/history-and-cancel.test.ts",
+    "testTag": "[CAN-02]"
+  },
+  {
+    "id": "CAN-05",
+    "category": "Cancellation",
+    "requirement": "A booking cannot be cancelled twice.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/history-and-cancel.test.ts",
+    "testTag": "[CAN-05]"
+  },
+  {
+    "id": "CAN-06",
+    "category": "Cancellation",
+    "requirement": "Concurrent cancellation attempts restore seats exactly once.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/history-and-cancel.test.ts",
+    "testTag": "[CAN-06]"
+  },
+  {
+    "id": "REL-01",
+    "category": "Reliability",
+    "requirement": "The system never oversells under concurrent booking load.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/book.test.ts",
+    "testTag": "[REL-01]"
+  },
+  {
+    "id": "REL-03",
+    "category": "Reliability",
+    "requirement": "Idempotent booking retries: a repeated Idempotency-Key never creates a duplicate booking.",
+    "implementation": ["apps/api/src/modules/bookings/bookings.service.ts"],
+    "testFile": "apps/api/tests/bookings/idempotency.test.ts",
+    "testTag": "[REL-03]"
+  }
+]

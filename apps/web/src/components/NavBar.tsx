@@ -40,6 +40,12 @@ export function NavBar() {
                 </span>
               </NavLink>
             )}
+            <NavLink
+              to="/review"
+              className="px-2 py-2 text-xs font-medium text-[var(--color-muted)] underline"
+            >
+              Review portal
+            </NavLink>
             <span className="ml-2 hidden text-sm text-[var(--color-muted)] sm:inline">{user.name}</span>
             <button
               type="button"
@@ -54,6 +60,9 @@ export function NavBar() {
 
         {!user && (
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
+            <NavLink to="/review" className="px-2 py-2 text-xs font-medium text-[var(--color-muted)] underline">
+              Review portal
+            </NavLink>
             <NavLink to="/login" className={linkClass}>
               Log in
             </NavLink>

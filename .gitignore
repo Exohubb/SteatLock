@@ -10,3 +10,4 @@ apps/web/dist/
 apps/api/dist/
 apps/api/generated/
 *.tsbuildinfo
+.review-test-output.json
