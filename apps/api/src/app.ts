@@ -10,6 +10,7 @@ import { env } from "./config/env.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { eventsRouter } from "./modules/events/events.routes.js";
 import { bookingsRouter } from "./modules/bookings/bookings.routes.js";
+import { publicRouter } from "./modules/public/public.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 export function createApp() {
@@ -34,6 +35,7 @@ export function createApp() {
   app.use("/api/auth", authLimiter, authRouter);
   app.use("/api/events", eventsRouter);
   app.use("/api/bookings", bookingsRouter);
+  app.use("/api/public", publicRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
