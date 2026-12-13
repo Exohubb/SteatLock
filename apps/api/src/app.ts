@@ -5,7 +5,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { env } from "./config/env.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { eventsRouter } from "./modules/events/events.routes.js";
@@ -31,9 +31,7 @@ export function createApp() {
 
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 
-  // TODO: wire up once implemented (TDD red step)
-  void authLimiter;
-  void authRouter;
+  app.use("/api/auth", authLimiter, authRouter);
   app.use("/api/events", eventsRouter);
   app.use("/api/bookings", bookingsRouter);
 
